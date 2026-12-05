@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Deploy the latest commit from GitHub. Run on the VPS:
-#   sudo /opt/eskee-academy/deploy/update.sh
+#   sudo /var/www/company/eskee-academy/deploy/update.sh
 # Uses the nginx override automatically when the server runs nginx on port 80.
 set -euo pipefail
 cd "$(dirname "$0")"

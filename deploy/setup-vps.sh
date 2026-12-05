@@ -5,11 +5,11 @@
 #   curl -fsSL https://raw.githubusercontent.com/eskeewalkerstrategies-droid/ESKEE-ACADEMY/main/deploy/setup-vps.sh | sudo bash
 #
 # What it does: installs Docker, opens ports 22/80/443 with ufw, clones the repo to
-# /opt/eskee-academy, creates deploy/.env from the template, and starts the stack.
+# /var/www/company/eskee-academy, creates deploy/.env from the template, and starts the stack.
 set -euo pipefail
 
 REPO_URL="${REPO_URL:-https://github.com/eskeewalkerstrategies-droid/ESKEE-ACADEMY.git}"
-APP_DIR="${APP_DIR:-/opt/eskee-academy}"
+APP_DIR="${APP_DIR:-/var/www/company/eskee-academy}"
 
 if [ "$(id -u)" -ne 0 ]; then
   echo "Run this script as root (sudo)." >&2

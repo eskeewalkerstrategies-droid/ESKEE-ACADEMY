@@ -87,22 +87,22 @@ Everything lives in `deploy/`. Works on Ubuntu 22.04/24.04 or Debian 12; 1 vCPU 
    ```bash
    curl -fsSL https://raw.githubusercontent.com/eskeewalkerstrategies-droid/ESKEE-ACADEMY/main/deploy/setup-vps.sh | sudo bash
    ```
-   This installs Docker, opens ports 22/80/443, clones the repo to `/opt/eskee-academy`, and creates `deploy/.env` with a random `ADMIN_TOKEN`.
+   This installs Docker, opens ports 22/80/443, clones the repo to `/var/www/company/eskee-academy`, and creates `deploy/.env` with a random `ADMIN_TOKEN`.
 3. **Fill in the env file:**
    ```bash
-   sudo nano /opt/eskee-academy/deploy/.env
+   sudo nano /var/www/company/eskee-academy/deploy/.env
    ```
    Set `DOMAIN` and `ACME_EMAIL`. Add the `SMTP_*` / `NOTIFY_*` values if you want an email per lead.
 4. **Start it:**
    ```bash
-   cd /opt/eskee-academy/deploy && sudo docker compose up -d --build
+   cd /var/www/company/eskee-academy/deploy && sudo docker compose up -d --build
    ```
    The first build takes a few minutes. Then open `https://your-domain` and submit a test enquiry.
 5. **Day to day:**
-   - Deploy a new commit: `sudo /opt/eskee-academy/deploy/update.sh`
-   - Logs: `cd /opt/eskee-academy/deploy && sudo docker compose logs -f app`
+   - Deploy a new commit: `sudo /var/www/company/eskee-academy/deploy/update.sh`
+   - Logs: `cd /var/www/company/eskee-academy/deploy && sudo docker compose logs -f app`
    - Download leads: `curl -H "X-Admin-Token: <token>" https://your-domain/api/leads.csv -o leads.csv`
-   - Nightly backup of the leads database: `echo "0 3 * * * root /opt/eskee-academy/deploy/backup.sh" | sudo tee /etc/cron.d/academy-backup`
+   - Nightly backup of the leads database: `echo "0 3 * * * root /var/www/company/eskee-academy/deploy/backup.sh" | sudo tee /etc/cron.d/academy-backup`
 
 Leads are stored in the `leads-data` Docker volume, so they survive rebuilds and restarts. `backup.sh` copies a consistent snapshot into `deploy/backups/`.
 
@@ -111,8 +111,8 @@ Leads are stored in the `leads-data` Docker volume, so they survive rebuilds and
 If nginx already owns ports 80/443 (other sites on the same VPS), skip Caddy. The app runs on `127.0.0.1:8010` and nginx proxies the domain to it:
 
 ```bash
-sudo nano /opt/eskee-academy/deploy/.env       # set DOMAIN, ACME_EMAIL (APP_PORT if 8010 is taken)
-cd /opt/eskee-academy/deploy && sudo ./install-nginx-site.sh
+sudo nano /var/www/company/eskee-academy/deploy/.env       # set DOMAIN, ACME_EMAIL (APP_PORT if 8010 is taken)
+cd /var/www/company/eskee-academy/deploy && sudo ./install-nginx-site.sh
 ```
 
 That starts the container, writes `/etc/nginx/sites-available/eskee-academy` from `nginx-site.conf.template`, enables it, and runs `certbot --nginx` for the certificate. `update.sh` detects this mode on later deploys.

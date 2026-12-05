@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copy the leads database out of the Docker volume into ./backups with a timestamp,
 # keeping the last 30. Add to cron on the VPS for a nightly backup:
-#   echo "0 3 * * * root /opt/eskee-academy/deploy/backup.sh" > /etc/cron.d/academy-backup
+#   echo "0 3 * * * root /var/www/company/eskee-academy/deploy/backup.sh" > /etc/cron.d/academy-backup
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p backups
