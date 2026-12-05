@@ -1,0 +1,30 @@
+# Render Blueprint: in the Render dashboard choose "New +" > "Blueprint", pick this repo,
+# and Render builds the Dockerfile and deploys it. The disk keeps the SQLite leads
+# database across deploys (disks need a paid instance type).
+services:
+  - type: web
+    name: eskee-walker-academy
+    runtime: docker
+    plan: starter
+    region: singapore
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: leads-data
+      mountPath: /app/backend/data
+      sizeGB: 1
+    envVars:
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: NOTIFY_FROM
+        sync: false
+      - key: NOTIFY_TO
+        sync: false

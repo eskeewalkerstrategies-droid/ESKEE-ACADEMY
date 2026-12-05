@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "frontend",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "export PATH=\"/Users/admin/.local/node/bin:$PATH\" && cd \"/Users/admin/Desktop/GIThUB LEARNS/Eskee-landing/frontend\" && exec npm run dev -- --host 127.0.0.1 --port 5173 --strictPort"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "backend",
+      "runtimeExecutable": "/usr/local/bin/python3",
+      "runtimeArgs": [
+        "-c",
+        "import sys, os; os.chdir('/Users/admin/Desktop/GIThUB LEARNS/Eskee-landing/backend'); sys.path.insert(0, '.venv/lib/python3.13/site-packages'); import uvicorn; uvicorn.run('app.main:app', host='127.0.0.1', port=8000, reload=True, reload_dirs=['app'])"
+      ],
+      "port": 8000
+    }
+  ]
+}
