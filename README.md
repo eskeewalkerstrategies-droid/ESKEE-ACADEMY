@@ -106,6 +106,17 @@ Everything lives in `deploy/`. Works on Ubuntu 22.04/24.04 or Debian 12; 1 vCPU 
 
 Leads are stored in the `leads-data` Docker volume, so they survive rebuilds and restarts. `backup.sh` copies a consistent snapshot into `deploy/backups/`.
 
+#### Shared server that already runs nginx
+
+If nginx already owns ports 80/443 (other sites on the same VPS), skip Caddy. The app runs on `127.0.0.1:8010` and nginx proxies the domain to it:
+
+```bash
+sudo nano /opt/eskee-academy/deploy/.env       # set DOMAIN, ACME_EMAIL (APP_PORT if 8010 is taken)
+cd /opt/eskee-academy/deploy && sudo ./install-nginx-site.sh
+```
+
+That starts the container, writes `/etc/nginx/sites-available/eskee-academy` from `nginx-site.conf.template`, enables it, and runs `certbot --nginx` for the certificate. `update.sh` detects this mode on later deploys.
+
 ### Render (alternative, click-through)
 
 1. Push this repo to GitHub.
