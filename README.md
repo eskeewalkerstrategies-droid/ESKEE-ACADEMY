@@ -78,7 +78,35 @@ curl -H "X-Admin-Token: $ADMIN_TOKEN" http://127.0.0.1:8000/api/leads.csv -o lea
 
 One Docker image serves both the page and the API: the `Dockerfile` builds the React app, then runs FastAPI, which serves `frontend/dist` on `/` and the API on `/api`. Any host that builds Dockerfiles works (Render, Railway, Fly.io, a VPS with Docker).
 
-### Render (recommended, click-through)
+### VPS (Docker Compose + Caddy, automatic HTTPS)
+
+Everything lives in `deploy/`. Works on Ubuntu 22.04/24.04 or Debian 12; 1 vCPU and 1 GB RAM is plenty.
+
+1. **DNS first.** Point an A record for your domain (and `www`) at the VPS IP. Caddy needs this to get the certificate.
+2. **On the server, as root:**
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/eskeewalkerstrategies-droid/ESKEE-ACADEMY/main/deploy/setup-vps.sh | sudo bash
+   ```
+   This installs Docker, opens ports 22/80/443, clones the repo to `/opt/eskee-academy`, and creates `deploy/.env` with a random `ADMIN_TOKEN`.
+3. **Fill in the env file:**
+   ```bash
+   sudo nano /opt/eskee-academy/deploy/.env
+   ```
+   Set `DOMAIN` and `ACME_EMAIL`. Add the `SMTP_*` / `NOTIFY_*` values if you want an email per lead.
+4. **Start it:**
+   ```bash
+   cd /opt/eskee-academy/deploy && sudo docker compose up -d --build
+   ```
+   The first build takes a few minutes. Then open `https://your-domain` and submit a test enquiry.
+5. **Day to day:**
+   - Deploy a new commit: `sudo /opt/eskee-academy/deploy/update.sh`
+   - Logs: `cd /opt/eskee-academy/deploy && sudo docker compose logs -f app`
+   - Download leads: `curl -H "X-Admin-Token: <token>" https://your-domain/api/leads.csv -o leads.csv`
+   - Nightly backup of the leads database: `echo "0 3 * * * root /opt/eskee-academy/deploy/backup.sh" | sudo tee /etc/cron.d/academy-backup`
+
+Leads are stored in the `leads-data` Docker volume, so they survive rebuilds and restarts. `backup.sh` copies a consistent snapshot into `deploy/backups/`.
+
+### Render (alternative, click-through)
 
 1. Push this repo to GitHub.
 2. In Render: **New +** > **Blueprint**, pick the repo. Render reads `render.yaml`, builds the image and deploys it with a 1 GB disk mounted at `/app/backend/data` so leads survive redeploys.

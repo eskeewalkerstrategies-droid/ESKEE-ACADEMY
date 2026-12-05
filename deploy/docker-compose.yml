@@ -1,0 +1,62 @@
+# Eskee Walker Academy on a VPS.
+#   app   = FastAPI serving the landing page + /api (built from ../Dockerfile)
+#   caddy = reverse proxy with automatic HTTPS (Let's Encrypt) for $DOMAIN
+#
+# Usage (from the deploy/ folder):
+#   cp .env.example .env && nano .env
+#   docker compose up -d --build
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: academy-app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "8000"
+      STATIC_DIR: /app/frontend/dist
+      DATABASE_PATH: /app/backend/data/leads.db
+      CORS_ORIGINS: "https://${DOMAIN},https://www.${DOMAIN}"
+    volumes:
+      - leads-data:/app/backend/data
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3).status == 200 else 1)\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: academy-caddy
+    restart: unless-stopped
+    depends_on:
+      - app
+    env_file: .env
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  leads-data:
+  caddy-data:
+  caddy-config:
